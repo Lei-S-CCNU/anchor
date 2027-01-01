@@ -411,14 +411,18 @@ group("#tasks",task,key => {
   task=key;
   loadPair(false);
 });
-$("#view").onchange = e => {
-  const switchedCamera = wrist !== (e.target.value === "wrist");
-  wrist=e.target.value === "wrist";
-  spatial=e.target.value === "anchors";
+function camera(view) {
+  const switchedCamera = wrist !== (view === "wrist");
+  $("#view").value=view;
+  for (const b of $$("#lenses button")) b.setAttribute("aria-pressed",b.dataset.key===view);
+  wrist=view === "wrist";
+  spatial=view === "anchors";
   pathOn=true;
   if (switchedCamera) loadPair(true);
   else pairText();
-};
+}
+group("#lenses","external",camera);
+$("#view").onchange = e => camera(e.target.value);
 pair.tracks.onclick = () => {
   pathOn=!pathOn;
   pairText();

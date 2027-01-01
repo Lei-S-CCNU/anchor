@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="observations.js"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -86,6 +86,11 @@
           <div class="choice" id="tasks" role="group" aria-label="Decision" data-label-zh="选择任务">
             <button type="button" data-key="swap" aria-pressed="true"><span>Swap</span><span class="hint" data-zh="换物体">Change object</span></button>
             <button type="button" data-key="fork" aria-pressed="false"><span>Fork</span><span class="hint" data-zh="换落点">Change destination</span></button>
+          </div>
+          <div class="lenses" role="group" id="lenses" aria-label="Camera and overlays" data-label-zh="相机和锚点显示">
+            <button type="button" data-key="external" aria-pressed="true" data-zh="外部相机">External</button>
+            <button type="button" data-key="anchors" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5M12 12v10"/></svg><span data-zh="三维锚点">3D anchors</span></button>
+            <button type="button" data-key="wrist" aria-pressed="false" data-zh="腕部相机">Wrist</button>
           </div>
           <div class="camera">
             <svg class="icon"><use href="#i-camera"/></svg>
@@ -206,6 +211,24 @@
             </tbody>
           </table>
           <p data-zh="所有分数均按 0–100 报告。CF 均值对 Spatial、Object、Long 等权平均，不含 OOD。惯常任务得分衡量机器人按熟悉场景的惯例完成操作的频率，越低越好。IFS 结合了结果出现频率和指令对结果的区分度。ANCHOR 有 1.53 亿可训练参数。">Scores use a 0–100 scale. The CF mean weights Spatial, Object, and Long equally and excludes OOD. The familiar-task score measures how often the robot completes the familiar action instead of the requested one. Lower is better. The Instruction Following Score (IFS) weights each outcome by its frequency and how reliably it distinguishes the instructions. ANCHOR has 153M trainable parameters.</p>
+        </div>
+      </details>
+      <details class="ablations">
+        <summary><span data-zh="三维角色和空间聚光灯分别起什么作用？">How much do the 3D roles and spotlight contribute?</span><svg class="icon"><use href="#i-plus"/></svg></summary>
+        <div class="scores-body">
+          <p data-zh="角色词元告诉动作模块物体和落点相对夹爪的位置。空间聚光灯则让模型更关注这些位置附近的图像区域。在相同的动作示范下，保留两者时的 CF 平均成功率为 71.13%。去掉聚光灯后降至 49.96%，把随场景变化的角色词元换成固定词元后降至 55.84%。">Role tokens tell the controller where the object and its destination are relative to the gripper. The spotlight directs attention to nearby image patches. With the same action demonstrations, mean LIBERO-CF success fell from 71.13% to 49.96% without the spotlight and to 55.84% when fixed tokens replaced the dynamic roles.</p>
+          <table>
+            <caption class="sr-only" data-zh="表 3 的架构消融">Architecture ablations from Table 3</caption>
+            <thead><tr><th scope="col" data-zh="模型设置">Variant</th><th scope="col">LIBERO</th><th scope="col">CF</th><th scope="col">Swap</th><th scope="col">Fork</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="文本替代空间定位">Text instead of grounding</th><td>86.30</td><td>15.51</td><td>41.41</td><td>64.29</td></tr>
+              <tr><th scope="row" data-zh="移除空间聚光灯">No spotlight</th><td>92.05</td><td>49.96</td><td>65.63</td><td>61.90</td></tr>
+              <tr><th scope="row" data-zh="固定角色词元">Fixed role tokens</th><td>89.35</td><td>55.84</td><td>64.84</td><td>55.95</td></tr>
+              <tr><th scope="row" data-zh="额外固定词元">Extra constant tokens</th><td>91.05</td><td>64.42</td><td>71.88</td><td>63.10</td></tr>
+              <tr><th scope="row">ANCHOR</th><td>91.40</td><td>71.13</td><td>65.63</td><td>69.05</td></tr>
+            </tbody>
+          </table>
+          <p data-zh="表 3 的架构消融，训练种子 42。各行都使用增强后的动作示范。CF 为三个任务集的等权均值，Swap 和 Fork 报告配对成功率。">Table 3, architecture variants from training seed 42. All use the augmented demonstrations. CF is the equal-weight mean across three suites. Swap and Fork report paired success.</p>
         </div>
       </details>
       <div class="intervention">

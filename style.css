@@ -189,10 +189,10 @@ body:has(dialog[open]),body:has(.expanded) {overflow: hidden}
 .metric-detail {margin: 14px 0 20px}
 summary {cursor: pointer;list-style: none}
 summary::-webkit-details-marker {display: none}
-#scores {border-block: 1px solid var(--line);font-size: 16px}
-#scores summary {color: var(--body);font-weight: 625;display: flex;align-items: center;gap: 18px;justify-content: space-between;padding: 15px 1px}
-#scores summary:hover {color: var(--teal)}
-#scores[open] summary .icon {transform: rotate(45deg) scale(.7)}
+:is(#scores,.ablations) {border-block: 1px solid var(--line);font-size: 16px}
+:is(#scores,.ablations) summary {color: var(--body);font-weight: 625;display: flex;align-items: center;gap: 18px;justify-content: space-between;padding: 15px 1px}
+:is(#scores,.ablations) summary:hover {color: var(--teal)}
+:is(#scores,.ablations)[open] summary .icon {transform: rotate(45deg) scale(.7)}
 .scores-body {padding-bottom: 18px}
 .scores-body p {font-size: 15px}
 table {width: 100%;border-collapse: collapse;font-variant-numeric: tabular-nums;margin: 14px 0 17px;text-align: right;font-size: 15px}
@@ -312,7 +312,7 @@ html[lang=zh-Hans] .rule {font-size: 15px;letter-spacing: .09em}
   .result .label {font-size: 14px}
   .bar .value {font-size: 13px}
   .bar i {height: 13px;border-radius: 0 3px 3px 0}
-  .metric-detail,#scores summary,.scores-body p {font-size: 14px}
+  .metric-detail,:is(#scores,.ablations) summary,.scores-body p {font-size: 14px}
   .findings {grid-template-columns: 1fr;gap: 12px;margin: 15px 0}
   .intervention {margin-top: 29px}
   .findings h4 {font-size: 16px}
@@ -468,3 +468,26 @@ html[lang=zh-Hans] .rule {font-size: 15px;letter-spacing: .09em}
   .demo-nav {margin-top: 10px}
   .paired {padding-top: 15px}
 }
+
+.lenses {display: inline-flex;align-items: center;justify-content: center;gap: 3px}
+.lenses button {display: inline-flex;align-items: center;justify-content: center;padding: 0 12px;gap: 6px;border: 1px solid transparent;min-height: 36px;color: var(--muted);font-size: 14px;font-weight: 570;line-height: 1.2;letter-spacing: -.014em;border-radius: 8px}
+.lenses button:hover {background: var(--wash);color: var(--ink)}
+.lenses button[aria-pressed=true] {color: var(--teal);background: #eff9f7;border-color: #bcded8}
+.player.expanded .lenses button {color: #c3d1d7}
+.player.expanded .lenses button:hover,.player.expanded .lenses button[aria-pressed=true] {color: #82ecda;background: #153735;border-color: #315958}
+#scores + .ablations {border-top: 0}
+.ablations td:last-child {color: inherit;font-weight: inherit}
+.ablations tr:last-child :is(th[scope=row],td) {color: var(--teal);font-weight: 680;background: #f0f8f7}
+.ablations th:first-child {width: 38%}
+@media(min-width:790px) {.camera {display: none}}
+@media(max-width:789px) {.lenses {display: none}}
+@media(max-width:545px) {
+  .ablations table {font-size: 12px;line-height: 1.36}
+  .ablations :is(th,td) {padding: 7px 3px}
+  .ablations th:first-child {width: 30%}
+}
+@media(max-width:355px) {
+  .ablations table {font-size: 11px}
+  .ablations :is(th,td) {padding-inline: 2px}
+}
+html[lang=zh-Hans] .orbits img {max-height: 95%;object-fit: contain}
