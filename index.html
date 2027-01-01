@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fa">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ANCHOR: Explicit 3D Grounding for Instruction Following in Robotic Manipulation</title>
+  <meta name="description" content="Explore how a robot selects an object and its destination from language. Compare synchronized rollouts, inspect spatial attention, and follow ANCHOR through a multistep plan.">
+  <link rel="canonical" href="https://lei-s-ccnu.github.io/anchor/">
+  <meta property="og:title" content="ANCHOR · Explicit 3D Grounding for Instruction Following">
+  <meta property="og:description" content="Same scene, different instructions. Explore paired robot trajectories and the 3D anchors behind them.">
+  <meta property="og:url" content="https://lei-s-ccnu.github.io/anchor/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://lei-s-ccnu.github.io/anchor/assets/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ANCHOR directs the same robot toward different targets in two simulated scenes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="observations.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2.75H5a1 1 0 0 0-1 1v16.5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8.7L14 2.75Z"/><path d="M14 3v6h5.6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6 15.7 12 10 15.4Z" fill="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-plot" viewBox="0 0 24 24"><path d="M4 3.5v17h16.5M8.5 16.5V12M13.25 16.5V5m4.75 11.5v-8" stroke-width="2"/></symbol>
+    <symbol id="i-language" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.8"/><path d="M2.4 12h19.2M12 2.2c5.4 4.6 5.4 15 0 19.6-5.4-4.6-5.4-15 0-19.6Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15.5v3.25a1.5 1.5 0 0 0 1.5 1.5h13a1.5 1.5 0 0 0 1.5-1.5V15.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="13.5" height="13" rx="2.5"/><path d="m16 10 5.5-3v10L16 14Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4.5a1 1 0 0 1 1.5-.86l13 7.5a1 1 0 0 1 0 1.72l-13 7.5A1 1 0 0 1 6 19.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.4 5.5v13m9.2-13v13" stroke-width="4.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9.1A9 9 0 1 1 4 16"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9M15 3.5h5.5V9m0 6v5.5H15M9 20.5H3.5V15"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M9 3.5V9H3.5M20.5 9H15V3.5m0 17V15h5.5m-17 0H9v5.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="i-path" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.35"/><circle cx="19" cy="6" r="2.35"/><path d="M7.35 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7.65"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12 5 5 10-11"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  </svg>
+  <a class="skip" href="#demos" data-zh="跳至演示">Skip to demos</a>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="ANCHOR"><img src="mark.svg" width="29" height="29" alt=""><span>ANCHOR</span></a>
+      <nav aria-label="Sections" data-label-zh="页面章节">
+        <a href="#demos" data-zh="演示">Demos</a>
+        <a href="#method" data-zh="方法">Method</a>
+        <a href="#results" data-zh="结果">Results</a>
+        <a href="#plans" data-zh="多步操作">Sequences</a>
+      </nav>
+      <button id="language" type="button" aria-label="切换到中文"><svg class="icon"><use href="#i-language"/></svg><span lang="zh-Hans">中文</span></button>
+    </div>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="orbits" aria-hidden="true">
+        <img width="312" height="244" src="assets/swap-path.svg" alt="">
+        <img width="312" height="244" src="assets/fork-path.svg" alt="">
+      </div>
+      <div class="wrap">
+        <h1>
+          <span class="wordmark">ANCHOR<span class="sr-only">: </span></span>
+          <span class="title" data-zh="面向机器人操作指令遵循的显式三维空间定位">Explicit 3D Grounding for Instruction Following<br> in Robotic Manipulation</span>
+        </h1>
+        <div class="actions">
+          <button class="button" id="open-film" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#i-film"/></svg><span data-zh="视频概览">Watch video</span></button>
+          <a class="button" href="assets/anchor-brief.pdf" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg><span data-zh="研究简报">Project brief</span></a>
+          <a class="button" href="#results"><svg class="icon"><use href="#i-plot"/></svg><span data-zh="实验结果">Results</span></a>
+        </div>
+      </div>
+    </div>
+    <section id="demos" class="wrap section paired" aria-labelledby="demo-title">
+      <h2 class="rule" id="demo-title" data-zh="同一状态，不同指令">Same state, different instructions</h2>
+      <div class="player" id="pair">
+        <div class="demo-nav">
+          <div class="choice" id="tasks" role="group" aria-label="Decision" data-label-zh="选择任务">
+            <button type="button" data-key="swap" aria-pressed="true"><span>Swap</span><span class="hint" data-zh="换物体">Change object</span></button>
+            <button type="button" data-key="fork" aria-pressed="false"><span>Fork</span><span class="hint" data-zh="换落点">Change destination</span></button>
+          </div>
+          <div class="camera">
+            <svg class="icon"><use href="#i-camera"/></svg>
+            <select id="view" aria-label="Camera" data-label-zh="相机视角">
+              <option value="external" data-zh="外部相机">External view</option>
+              <option value="anchors" data-zh="三维锚点">3D anchors</option>
+              <option value="wrist" data-zh="腕部相机">Wrist view</option>
+            </select>
+          </div>
+        </div>
+        <div class="pair-words" id="pair-words" aria-live="polite">
+          <div>Put the <strong>ketchup bottle</strong> on the plate.</div>
+          <div>Put the <strong>barbecue sauce bottle</strong> on the plate.</div>
+        </div>
+        <div class="screen pair-screen">
+          <video id="twins" muted playsinline preload="metadata" width="1728" height="702" src="media/swap.mp4" poster="media/swap.webp" aria-label="Two trials from an identical scene. The left robot moves the ketchup bottle to the plate. The right robot moves the barbecue sauce bottle."></video>
+          <canvas class="cubes" width="1728" height="702" aria-hidden="true" hidden></canvas>
+          <svg class="tracks" viewBox="0 0 512 208" aria-hidden="true"></svg>
+          <button class="big-play" aria-label="Play" type="button" hidden><svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+        <div class="controls"></div>
+        <p class="player-error" role="status" hidden></p>
+      </div>
+      <p class="anchor-key" hidden><span data-zh="操作物体">Object</span><span data-zh="放置目标">Destination</span><span data-zh="将模型预测的三维位置投回外部视角，每 4 步更新一次。">Predicted 3D locations projected into the external view, updated every four steps.</span></p>
+      <p class="caption" id="demo-caption">Before contact, both trials start from the same camera views and robot state. Only the requested object changes.</p>
+    </section>
+    <section class="wrap section overview" aria-labelledby="question">
+      <h2 id="question" data-zh="什么时候，指令才会改变动作？">When does an instruction change the next action?</h2>
+      <div class="prose">
+        <p data-zh="把同一只瓶子放在盘子上，或是放进篮子里，机器人一开始都得靠近瓶子并把它抓稳。这段动作几乎相同，对学习区分两条指令帮助有限。一旦开始搬运，机械臂的运动方向又可能提前暴露落点。">To put a bottle on a plate or in a basket, a robot can start with the same reach and grasp. Those actions tell it little about which instruction to follow. Once the arm starts moving away, its motion can already give away the destination.</p>
+        <p><strong data-zh="我们让示范从动作必须分开的那一刻分叉。">We branch demonstrations at the first point where the actions must differ.</strong> <span data-zh="我们固定相机观测、机器人状态和运动历史，只改变指令。这样，策略必须依据语言决定抓哪个物体，或是将手中的物体移到哪里。">We match camera views, robot state, and motion history across instructions. Language then tells the policy which object to reach for or where to take it.</span></p>
+      </div>
+      <details class="probes">
+        <summary><span data-zh="两项线性探针实验揭示了什么？">What did the two linear probes reveal?</span><svg class="icon"><use href="#i-plus"/></svg></summary>
+        <div class="probe-body">
+          <div>
+            <h3 data-zh="仅凭场景也能辨认任务">A scene can give away the task</h3>
+            <p data-zh="只看第一张图像，线性探针在 LIBERO 的四组任务中有三组的识别准确率超过 90%。在 Goal 中，十项任务的初始布局相同，准确率降至 3.4%。">From the first image alone, a linear probe identified the task with over 90% accuracy on three LIBERO suites. On Goal, all ten tasks share an initial layout. Accuracy fell to 3.4%.</p>
+            <dl><div><dt>Spatial</dt><dd>91.8%</dd></div><div><dt>Object</dt><dd>100%</dd></div><div><dt>Goal</dt><dd>3.4%</dd></div><div><dt>Long</dt><dd>90.6%</dd></div></dl>
+          </div>
+          <div>
+            <h3 data-zh="知道目标在哪，手却伸向别处">A policy can locate an object yet reach elsewhere</h3>
+            <p data-zh="在每个布局中，我们分别要求机器人抓取左侧和右侧物体。探针从 OpenVLA-OFT 的隐藏状态中正确读出两次目标位置的布局有 78 个。其中 57 个布局里，机械臂两次都伸向同一侧。">We requested the left and right objects in separate trials. In 78 of 100 layouts, a probe decoded both target sides correctly from OpenVLA-OFT’s hidden state. In 57 of those 78, the arm still reached to the same side twice.</p>
+          </div>
+        </div>
+        <p class="fine" data-zh="表 1 及附录 D。任务识别实验每组 500 次。目标方位实验在机械臂启动前读取模型的隐藏状态。">Table 1 and Appendix D. Task identification used 500 trials per suite. The second probe read the policy’s hidden state before the arm moved.</p>
+      </details>
+    </section>
+    <section id="method" class="wrap section section-line" aria-labelledby="method-heading">
+      <h2 id="method-heading" data-zh="从指令到三维锚点">From instructions to 3D anchors</h2>
+      <p class="lead" data-zh="当高层规划器把任务拆成一条条指令，底层策略往往只需判断操作哪个物体、把它移到哪里。ANCHOR 把这两个位置表示为三维锚点，用它们引导视觉注意力和运动。">Once a planner breaks a task into steps, a low-level policy often needs to infer just what to move and where to move it. ANCHOR represents both locations as 3D points that guide visual attention and motion.</p>
+      <figure class="architecture">
+        <button type="button" id="enlarge" aria-haspopup="dialog" aria-label="Enlarge architecture diagram" data-label-zh="放大架构图">
+          <img src="assets/anchor-architecture.webp" loading="lazy" width="2580" height="1121" alt="A two-view role grounder estimates 3D anchors. A flow policy uses role tokens and a spatial spotlight to produce a short sequence of actions." data-alt-zh="双视角定位模块估计三维锚点。动作模块将角色词元和空间聚光灯用于流匹配，生成短动作序列。">
+          <span class="expand-image"><svg class="icon"><use href="#i-expand"/></svg></span>
+        </button>
+        <figcaption><span data-zh="图 2 · ANCHOR 架构">Figure 2 · ANCHOR architecture</span><a href="assets/anchor-architecture.pdf" download><svg class="icon"><use href="#i-download"/></svg><span data-zh="矢量图 PDF">Vector PDF</span></a></figcaption>
+      </figure>
+      <div class="steps">
+        <div><h3><span>01</span> <span data-zh="找到物体">Locate the object</span></h3><p data-zh="结合语言和两个相机视角，定位操作物体与参照物。必要时，额外的地标可以帮助区分相似物体。">The policy uses two camera views to find the object and the reference named in the instruction. A landmark can help distinguish similar objects.</p></div>
+        <div><h3><span>02</span> <span data-zh="确定落点">Infer the destination</span></h3><p data-zh="双视角射线给出三维位置。模型再预测相对参照物的偏移，因此能区分“托盘左侧”和“托盘右侧”。">Camera rays locate the object and reference in 3D. A learned offset distinguishes destinations such as “left of the tray” and “right of the tray.”</p></div>
+        <div><h3><span>03</span> <span data-zh="引导运动">Guide the motion</span></h3><p data-zh="随着抓持趋于稳定，视觉关注区域和运动目标都从物体转向落点。策略每次预测 16 步，执行前 4 步后重新观察。">As the grasp stabilizes, the spotlight and motion target shift toward the destination. The policy predicts 16 actions, executes four, then observes again.</p></div>
+      </div>
+      <div class="explorer" id="attention">
+        <div class="explorer-title">
+          <h3 data-zh="换一句指令，观察注意力">Change the instruction</h3>
+          <div class="compact-choice" role="group" id="phase" aria-label="Decision point" data-label-zh="决策时刻">
+            <button type="button" data-key="swap" aria-pressed="true" data-zh="接触前">Before contact</button>
+            <button type="button" data-key="fork" aria-pressed="false" data-zh="抓稳后">After grasp</button>
+          </div>
+        </div>
+        <div class="prompt" role="group" id="words" aria-label="Requested target" data-label-zh="更换指令目标"></div>
+        <div class="map-grid" id="map-grid">
+          <figure><canvas width="512" height="512" role="img"></canvas><figcaption data-zh="操作物体">Object</figcaption></figure>
+          <figure><canvas width="512" height="512" role="img"></canvas><figcaption data-zh="参照物">Reference</figcaption></figure>
+          <figure><canvas width="512" height="512" role="img"></canvas><figcaption data-zh="动作模块的注意力">Action attention</figcaption></figure>
+        </div>
+        <p class="observed" aria-live="polite" id="observed"></p>
+        <div class="scale-note"><span class="scale"><span data-zh="低">Low</span><i></i><span data-zh="高">High</span></span>
+          <span data-zh="开发集示例，取自图 S3。每一对指令中，同类热图共用色标。">Development examples from Fig. S3. Each map type uses the same scale across the two requests.</span>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="wrap section section-line" aria-labelledby="results-heading">
+      <h2 id="results-heading" data-zh="操作成功，是否意味着听懂了指令？">Does success mean the robot followed the instruction?</h2>
+      <p class="lead" data-zh="在标准 LIBERO 上，V-JEPA Policy 的成功率更高。当场景仍然熟悉，指令却要求另一种操作时，ANCHOR 在 LIBERO-CF 三组任务上的平均成功率高出 40.22 个百分点。">V-JEPA Policy scores higher on standard LIBERO. When a familiar scene calls for a different action, ANCHOR leads by 40.22 percentage points on average across three LIBERO-CF suites.</p>
+      <div class="results-head">
+        <div id="metric" class="compact-choice" role="group" aria-label="Results" data-label-zh="实验结果">
+          <button type="button" aria-pressed="true" data-key="cf">LIBERO-CF</button>
+          <button type="button" aria-pressed="false" data-key="pairs" data-zh="配对评测">Paired tests</button>
+        </div>
+        <a href="assets/matched-results.csv" download class="download"><svg class="icon"><use href="#i-download"/></svg><span data-zh="下载 CSV">Download CSV</span></a>
+      </div>
+      <div class="plot">
+        <div class="plot-head"><span id="metric-label" data-zh="指定任务成功率（%）">Instructed task success (%)</span><span class="legend"><span>V-JEPA Policy</span><span>ANCHOR</span></span></div>
+        <div id="bars" aria-live="polite"></div>
+      </div>
+      <p id="metric-detail" class="metric-detail"></p>
+      <details id="scores">
+        <summary><span data-zh="查看完整对照数据和评测设置">View scores and evaluation details</span><svg class="icon"><use href="#i-plus"/></svg></summary>
+        <div class="scores-body">
+          <p data-zh="这里选取表 2 中同一组训练条件下的两行，数值对应种子 42 的记录。两个策略使用相同的动作示范和冻结视觉编码器，ANCHOR 还使用空间定位监督。标准 LIBERO 与 LIBERO-CF 成绩均参与模型选择。">This comparison uses the two matched rows in Table 2, corresponding to the recorded run with training seed 42. Both policies use the same action demonstrations and frozen visual encoder. ANCHOR also receives spatial supervision. Scores on both benchmarks informed checkpoint selection.</p>
+          <table>
+            <caption class="sr-only" data-zh="表 2 中相同训练数据下的策略对照">Matched policy comparison from Table 2</caption>
+            <thead><tr><th scope="col" data-zh="指标">Metric</th><th scope="col">V-JEPA Policy</th><th scope="col">ANCHOR</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="推理时参数总量">Parameters at inference</th><td>907M</td><td>480M</td></tr>
+              <tr data-row="std"><th scope="row">LIBERO</th><td>94.80</td><td>91.40</td></tr>
+              <tr data-row="cf1"><th scope="row">CF-Spatial</th><td>30.13</td><td>75.20</td></tr>
+              <tr data-row="cf2"><th scope="row">CF-Object</th><td>25.00</td><td>85.00</td></tr>
+              <tr data-row="cf3"><th scope="row">CF-Long</th><td>37.60</td><td>53.20</td></tr>
+              <tr data-row="cf"><th scope="row" data-zh="CF 均值 · 指定任务">CF mean · instructed</th><td>30.91</td><td>71.13</td></tr>
+              <tr><th scope="row" data-zh="CF 均值 · 惯常任务">CF mean · familiar</th><td>22.78</td><td>9.33</td></tr>
+              <tr data-row="swap"><th scope="row" data-zh="Swap · 配对成功率">Swap · paired success</th><td>57.81</td><td>65.63</td></tr>
+              <tr data-row="si"><th scope="row">Swap · IFS</th><td>75.00</td><td>80.08</td></tr>
+              <tr data-row="fork"><th scope="row" data-zh="Fork · 配对成功率">Fork · paired success</th><td>79.76</td><td>69.05</td></tr>
+              <tr data-row="fi"><th scope="row">Fork · IFS</th><td>89.88</td><td>82.14</td></tr>
+            </tbody>
+          </table>
+          <p data-zh="所有分数均按 0–100 报告。CF 均值对 Spatial、Object、Long 等权平均，不含 OOD。惯常任务得分衡量机器人按熟悉场景的惯例完成操作的频率，越低越好。IFS 结合了结果出现频率和指令对结果的区分度。ANCHOR 有 1.53 亿可训练参数。">Scores use a 0–100 scale. The CF mean weights Spatial, Object, and Long equally and excludes OOD. The familiar-task score measures how often the robot completes the familiar action instead of the requested one. Lower is better. The Instruction Following Score (IFS) weights each outcome by its frequency and how reliably it distinguishes the instructions. ANCHOR has 153M trainable parameters.</p>
+        </div>
+      </details>
+      <div class="intervention">
+        <h3 data-zh="指令不变，只替换锚点，动作会改变吗？">What happens if we change the anchor but keep the words?</h3>
+        <p data-zh="我们固定场景和指令，在每次重新规划时，用另一条指令对应的预测值替换模型的部分输出。">We held the scene and instruction fixed. At each replanning step, we replaced selected predictions with those for the other instruction.</p>
+        <div class="findings">
+          <div>
+            <h4 data-zh="接触前 · 首先触碰另一个物体">Before contact · Reached the other object first</h4>
+            <dl><div><dt data-zh="只替换外观">Appearance only</dt><dd>0 <span>/ 256</span></dd></div><div><dt data-zh="只替换位置">Position only</dt><dd>256 <span>/ 256</span></dd></div></dl>
+          </div>
+          <div>
+            <h4 data-zh="抓稳后 · 成功放到另一个落点">After grasp · Placed at the other destination</h4>
+            <dl><div><dt data-zh="只替换参照物位置">Reference position only</dt><dd>0 <span>/ 168</span></dd></div><div><dt data-zh="替换参照物位置和落点">Reference and destination</dt><dd>135 <span>/ 168</span></dd></div></dl>
+          </div>
+        </div>
+        <p class="fine" data-zh="表 4 及第 4.4 节。改变首次接触的物体后，256 次试验中有 157 次成功放置了替代物体。">Table 4 and §4.4. Of the 256 trials in which first contact changed, 157 also ended in a successful placement of the alternative object.</p>
+      </div>
+    </section>
+    <section id="plans" class="wrap section section-line" aria-labelledby="plans-heading">
+      <h2 id="plans-heading" data-zh="一条指令接一条，场景不重置">One instruction at a time, without a reset</h2>
+      <p class="lead" data-zh="上一条指令执行完的场景就是下一步的起点。这里由预先设定的规则决定何时切换指令。选择一个步骤，跳到对应的实录片段。">Each instruction starts where the previous one left off. We use predefined instructions and switching rules. Choose a step to jump to it in the recording.</p>
+      <div id="sequences" class="compact-choice" role="group" aria-label="Task sequence" data-label-zh="任务序列">
+        <button type="button" aria-pressed="true" data-key="kitchen" data-zh="三步操作">Three placements</button>
+        <button type="button" aria-pressed="false" data-key="packing" data-zh="两种后续指令">Two continuations</button>
+      </div>
+      <div id="sequence" class="player">
+        <div class="sequence-labels"><span></span><span></span></div>
+        <div class="screen sequence-screen">
+          <video id="long" muted playsinline preload="none" width="1024" height="512" poster="media/kitchen.webp" aria-label="Recorded third-person and wrist views of a three-step plan in a kitchen."></video>
+          <button class="big-play" aria-label="Play" type="button"><svg class="icon"><use href="#i-play"/></svg></button>
+        </div>
+        <div class="controls"></div>
+        <p class="player-error" role="status" hidden></p>
+        <div class="chapters" role="group" aria-label="Instructions" data-label-zh="子指令"></div>
+      </div>
+      <p class="caption" id="plan-caption"></p>
+    </section>
+    <section class="wrap section section-line summary" id="overview" aria-labelledby="takeaway">
+      <h2 id="takeaway" data-zh="从动作块重新看指令遵循">What can the next few actions tell us?</h2>
+      <div class="prose">
+        <p data-zh="一条指令可以清楚地说明整段任务的目标，却未必能区分接下来几步该怎么走。我们在下一段动作需要随指令改变的时刻构建示范，再让底层策略把同样的选择转化为可以直接引导动作的空间位置。">An instruction can specify the goal of an entire episode yet say little about the next few actions. We collect demonstrations where those actions depend on language. Those same decisions tell a low-level policy where to reach and where to place the object.</p>
+        <p data-zh="这些实验仍有两个局限。ANCHOR 很难把未见物体与名称对应起来，多步任务也仍依赖预设切换时机。下一步可以利用视觉反馈判断何时交接，以及何时需要调整计划。">Two challenges remain. ANCHOR struggles to link unfamiliar objects to their names, and the multistep tests rely on predefined handoffs. Visual feedback could help a planner decide when to move on or revise the plan.</p>
+      </div>
+      <div class="links">
+        <a href="assets/anchor-brief.pdf" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg><span data-zh="研究简报">Project brief</span></a>
+        <a href="media/anchor.mp4" download><svg class="icon"><use href="#i-download"/></svg><span data-zh="下载视频">Download video</span></a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap">
+    <p><span data-zh="仿真环境和评测基准">Simulation and benchmarks</span> · <a href="https://libero-project.github.io/intro.html" target="_blank" rel="noopener noreferrer">LIBERO</a> · <a href="https://vla-cf.github.io/" target="_blank" rel="noopener noreferrer">LIBERO-CF</a></p>
+    <a class="back" href="#top"><span data-zh="回到顶部">Back to top</span> <svg class="icon"><use href="#i-up"/></svg></a>
+  </div></footer>
+  <dialog id="film" aria-labelledby="film-title">
+    <div class="modal-head"><h2 id="film-title" data-zh="ANCHOR 视频概览">ANCHOR overview</h2><button class="close" type="button" aria-label="Close" data-label-zh="关闭" autofocus><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <video controls playsinline preload="none" muted width="1440" height="810" poster="media/anchor.webp" aria-label="An overview of ANCHOR, with on-screen captions." data-label-zh="配有中文字幕的 ANCHOR 概览视频">
+      <track kind="subtitles" srclang="zh" label="简体中文" src="media/overview-zh.vtt">
+    </video>
+    <div class="modal-foot"><details><summary data-zh="文字版">Video transcript</summary><p id="film-summary"></p></details><a download href="media/anchor.mp4" aria-label="Download MP4" data-label-zh="下载 MP4"><svg class="icon"><use href="#i-download"/></svg> MP4</a></div>
+  </dialog>
+  <dialog id="diagram" aria-labelledby="diagram-title">
+    <div class="modal-head"><h2 id="diagram-title" data-zh="ANCHOR 架构">ANCHOR architecture</h2><button class="close" aria-label="Close" data-label-zh="关闭" type="button" autofocus><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="diagram-body" tabindex="0"><img width="2580" height="1121" src="assets/anchor-architecture.webp" alt="Enlarged ANCHOR architecture" data-alt-zh="放大的 ANCHOR 架构图" loading="lazy"></div>
+    <div class="modal-foot"><button class="zoom" type="button" data-zh="放大">Zoom in</button><a download href="assets/anchor-architecture.pdf"><svg class="icon"><use href="#i-download"/></svg><span data-zh="矢量图 PDF">Vector PDF</span></a></div>
+  </dialog>
+</body>
+</html>
