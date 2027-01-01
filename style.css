@@ -192,7 +192,7 @@ summary::-webkit-details-marker {display: none}
 #scores {border-block: 1px solid var(--line);font-size: 16px}
 #scores summary {color: var(--body);font-weight: 625;display: flex;align-items: center;gap: 18px;justify-content: space-between;padding: 15px 1px}
 #scores summary:hover {color: var(--teal)}
-#scores[open] summary .icon {transform: rotate(45deg)}
+#scores[open] summary .icon {transform: rotate(45deg) scale(.7)}
 .scores-body {padding-bottom: 18px}
 .scores-body p {font-size: 15px}
 table {width: 100%;border-collapse: collapse;font-variant-numeric: tabular-nums;margin: 14px 0 17px;text-align: right;font-size: 15px}
@@ -441,7 +441,7 @@ html[lang=zh-Hans] .rule {font-size: 15px;letter-spacing: .09em}
 .probes {max-width: var(--text-width);margin: 20px auto 0;font-size: 15px}
 .probes summary {display: inline-flex;align-items: center;gap: 10px;font-weight: 620;color: var(--teal)}
 .probes summary:hover {text-decoration: underline;text-underline-offset: 4px}
-.probes[open] summary svg {transform: rotate(45deg)}
+.probes[open] summary svg {transform: rotate(45deg) scale(.7)}
 .probe-body {display: grid;grid-template-columns: 1fr 1fr;gap: 35px;margin: 17px 0;padding: 19px 0;border-block: 1px solid var(--line)}
 .probe-body h3 {font-size: 18px;max-width: 325px;margin-bottom: 9px}
 .probe-body dl {display: flex;gap: 10px;justify-content: space-between;margin-top: 12px}
@@ -449,3 +449,22 @@ html[lang=zh-Hans] .rule {font-size: 15px;letter-spacing: .09em}
 .probe-body dd {font-size: 19px}
 .probes .fine {font-size: 13px}
 @media(max-width:720px){.probe-body {grid-template-columns: 1fr;gap: 24px}}
+@media (max-width:380px) {
+  .actions .button {white-space: nowrap}
+  .actions .button .icon {display: none}
+  .actions .button {flex-grow: 1;padding-inline: 5px}
+  .pair-words div {font-size: 12.5px}
+}
+@media (max-width:355px) {
+  .pair-words div {font-size: 12px}
+}
+@media (min-width:741px) and (max-height:745px) {
+  .paired {min-width: min(100% - 56px,705px)}
+  .pair-words div {font-size: 16px}
+  .hero {padding-top: 3px;padding-bottom: 16px}
+  .wordmark {font-size: 49px}
+  .title {font-size: 26px}
+  .actions {margin-top: 14px}
+  .demo-nav {margin-top: 10px}
+  .paired {padding-top: 15px}
+}

@@ -19,9 +19,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
   <script defer src="observations.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=2"></script>
 </head>
 <body id="top">
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -67,6 +67,10 @@
           <span class="wordmark">ANCHOR<span class="sr-only">: </span></span>
           <span class="title" data-zh="面向机器人操作指令遵循的显式三维空间定位">Explicit 3D Grounding for Instruction Following<br> in Robotic Manipulation</span>
         </h1>
+        <noscript>
+          <p><a href="media/anchor.mp4">Watch the overview film</a> · <a href="assets/anchor-brief.pdf">Read the research brief</a> · <a href="assets/anchor-brief-zh.pdf">中文简报</a></p>
+          <style>.actions,#language,.demo-nav,.player,.explorer,#sequences,.plot,.results-head,#metric-detail,.probes summary svg,.architecture button{display:none}noscript p{margin-top:15px}noscript a{color:#007568;text-decoration:underline}</style>
+        </noscript>
         <div class="actions">
           <button class="button" id="open-film" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#i-film"/></svg><span data-zh="视频概览">Watch video</span></button>
           <a class="button" href="assets/anchor-brief.pdf" target="_blank" rel="noopener"><svg class="icon"><use href="#i-doc"/></svg><span data-zh="研究简报">Project brief</span></a>
@@ -76,6 +80,7 @@
     </div>
     <section id="demos" class="wrap section paired" aria-labelledby="demo-title">
       <h2 class="rule" id="demo-title" data-zh="同一状态，不同指令">Same state, different instructions</h2>
+      <noscript><p><a href="media/swap.mp4">Swap · Change the object</a> &nbsp; <a href="media/fork.mp4">Fork · Change the destination</a></p></noscript>
       <div class="player" id="pair">
         <div class="demo-nav">
           <div class="choice" id="tasks" role="group" aria-label="Decision" data-label-zh="选择任务">
@@ -226,6 +231,7 @@
         <button type="button" aria-pressed="true" data-key="kitchen" data-zh="三步操作">Three placements</button>
         <button type="button" aria-pressed="false" data-key="packing" data-zh="两种后续指令">Two continuations</button>
       </div>
+      <noscript><p><a href="media/kitchen.mp4">Three placements</a> &nbsp; <a href="media/packing.mp4">Two continuations</a></p></noscript>
       <div id="sequence" class="player">
         <div class="sequence-labels"><span></span><span></span></div>
         <div class="screen sequence-screen">

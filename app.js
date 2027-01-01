@@ -49,6 +49,18 @@ function arrowNavigate(e) {
 
 // Each comparison uses one side-by-side film. Both views therefore share every
 // seek, pause and playback-rate change, even when the connection stalls.
+const bufferedFilms = new Map();
+function bufferedSource(file) {
+  if (!bufferedFilms.has(file)) {
+    const result = fetch(file, {cache:"force-cache"}).then(response => {
+      if (!response.ok) throw new Error("Clip unavailable");
+      return response.blob();
+    }).then(blob => URL.createObjectURL(blob) + "#" + file);
+    bufferedFilms.set(file,result);
+    result.catch(() => bufferedFilms.delete(file));
+  }
+  return bufferedFilms.get(file);
+}
 function makePlayer(id, seconds, step) {
   const el = $(id);
   const video = $("video", el);
@@ -76,6 +88,7 @@ function makePlayer(id, seconds, step) {
   let lastFrame = -1;
   let url = video.getAttribute("src");
   let tickID;
+  let recovering = false;
   const pausedByPage = () => !visible || document.hidden || film.open || diagram.open || (expanded && expanded !== el);
   function reflect() {
     const running = !video.paused && !video.ended;
@@ -111,7 +124,7 @@ function makePlayer(id, seconds, step) {
     if (!video.paused && !video.ended) tickID = requestAnimationFrame(tick);
   }
   function sync() {
-    if (!url || pausedByPage() || !playing) {
+    if (!url || recovering || pausedByPage() || !playing) {
       video.pause();
       return;
     }
@@ -125,16 +138,44 @@ function makePlayer(id, seconds, step) {
       reflect();
     });
   }
+  function seekIfReady() {
+    if (waitingSeek === null || recovering) return;
+    if (video.readyState < 1) {
+      video.preload="auto";
+      return;
+    }
+    // Local static servers may omit byte ranges. Buffer only if a real seek
+    // needs them. On a host with Range support, the player streams normally.
+    const noRanges = video.seekable.length === 0 || video.seekable.end(0) === 0;
+    if (waitingSeek > 0 && noRanges && location.protocol !== "file:" && !video.src.startsWith("blob:")) {
+      const old = request;
+      recovering = true;
+      video.pause();
+      bufferedSource(url).then(src => {
+        if (old !== request) return;
+        recovering = false;
+        video.src = src;
+        video.preload = "auto";
+        video.load();
+        sync();
+      }).catch(() => {
+        if (old !== request) return;
+        recovering = false;
+        waitingSeek = null;
+        message.hidden = false;
+        message.textContent = t("Unable to seek. Try replaying the clip.", "暂时无法跳转，请从头重播。");
+        sync();
+      });
+      return;
+    }
+    video.currentTime=waitingSeek;
+    waitingSeek=null;
+  }
   function jump(value, resume) {
     position = clamp(value, duration);
     still = false;
-    if (video.readyState >= 1) {
-      waitingSeek = null;
-      video.currentTime = position;
-    } else {
-      waitingSeek = position;
-      if (video.preload === "none") video.preload = "auto";
-    }
+    waitingSeek=position;
+    seekIfReady();
     if (resume !== undefined) playing = resume;
     draw(true);
     reflect();
@@ -147,6 +188,7 @@ function makePlayer(id, seconds, step) {
   }
   function change(file, length, poster, keep = false) {
     request++;
+    recovering=false;
     const at = keep ? position : 0;
     video.pause();
     message.hidden = true;
@@ -202,10 +244,7 @@ function makePlayer(id, seconds, step) {
   video.addEventListener("loadedmetadata", () => {
     if (Number.isFinite(video.duration)) duration = video.duration;
     video.playbackRate = pace[speed];
-    if (waitingSeek !== null) {
-      video.currentTime = waitingSeek;
-      waitingSeek = null;
-    }
+    seekIfReady();
     reflect();draw(true);
   });
   video.addEventListener("playing", () => {
@@ -549,7 +588,7 @@ function renderBars() {
 group("#metric",metric,key=>{metric=key;renderBars()});
 
 const movie = $("video",film);
-function modal(box) {
+for (const box of [film,diagram]) {
   $(".close",box).onclick = () => box.close();
   box.addEventListener("click",e=>{
     const r = box.getBoundingClientRect();
@@ -560,6 +599,8 @@ function modal(box) {
     else setZoom(false);
     pair.sync();sequence.sync();
   });
+}
+function modal(box) {
   box.showModal();
   pair.sync();sequence.sync();
 }
